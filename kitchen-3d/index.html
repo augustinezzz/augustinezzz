@@ -119,7 +119,7 @@ const OPT={
  isl:['Island finish',[['fluted','Fluted walnut, today','@dwal'],['match','Match perimeter','match'],...PAINT]],
  door:['Door style',[['shaker','Shaker'],['slab','Flat slab']]],
  range:['Over the range',[['otr','Microwave over range'],['chim','Chimney hood']]],
- south:['Wall beside the fridge',[['tall','Full-height cabinets'],['counter','Counter with base cabinets']]],
+ south:['Wall beside the fridge',[['hutch','Counter with hutch and open shelves'],['tall','Full-height cabinets'],['counter','Counter with base cabinets']]],
  upper:['Upper wall',[['hoodshelf','Hood box and floating shelf'],['std','Upper cabinets'],['ceil','Stacked to ceiling'],['shelves','Open shelves'],['none','No uppers']]],
  ctr:['Countertops',[['quartz','White quartz','@quartz'],['calacatta','Calacatta marble','@calacatta'],['soapstone','Soapstone','@soapstone'],['butcher','Butcher block','@butcher'],['concrete','Concrete','@concrete'],['black','Honed black granite','@black']]],
  bs:['Backsplash',[['trav','Travertine mini brick, today','@trav'],['subway','White subway 3×6','@subway'],['zellige','White zellige','@zellige'],['zgreen','Green zellige','@zgreen'],['stack','Vertical stack 2×8','@stack'],['slab','Slab to match counter','slab']]],
@@ -137,9 +137,10 @@ const LOOKS={
  'Moody green':{cab:'forest',isl:'fluted',door:'shaker',range:'chim',upper:'shelves',ctr:'soapstone',bs:'stack',floor:'fnat',hw:'brass',app:'panel',wall:'warm',pend:'dome'},
  'Warm minimal':{cab:'oak',isl:'fluted',door:'slab',range:'chim',upper:'none',ctr:'concrete',bs:'slab',floor:'fporc',hw:'black',app:'panel',wall:'warm',pend:'linear'}};
 const KEY='kitchen-finishes-v2';
-let S=Object.assign({},LOOKS['As it is today'],{light:'day',south:'tall',upper:'hoodshelf'});
+let S=Object.assign({},LOOKS['As it is today'],{light:'day',south:'hutch',upper:'hoodshelf'});
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)for(const k in OPT)if(v[k]&&OPT[k][1].some(i=>i[0]===v[k]))S[k]=v[k]}catch(e){}
 try{if(!localStorage.getItem('kitchen-mig-hoodshelf')){S.upper='hoodshelf';localStorage.setItem('kitchen-mig-hoodshelf','1');localStorage.setItem(KEY,JSON.stringify(S))}}catch(e){}
+try{if(!localStorage.getItem('kitchen-mig-hutch')){S.south='hutch';localStorage.setItem('kitchen-mig-hutch','1');localStorage.setItem(KEY,JSON.stringify(S))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const nm=k=>(OPT[k][1].find(i=>i[0]===S[k])||[])[1]||'';
 function swBg(v){if(!v)return'';if(v[0]==='#')return`background:${v}`;if(v[0]==='@')return`background-image:url(${thumb[v.slice(1)]})`;if(v==='slab')return`background-image:url(${thumb[S.ctr]})`;const p=PAINT.find(x=>x[0]===S.cab)[2];return`${p[0]==='#'?'background:'+p:'background-image:url('+thumb[p.slice(1)]+')'};box-shadow:inset 0 0 0 7px var(--bg)`}
@@ -237,9 +238,10 @@ function build(){
   for(let i=0;i<N;i++){const y=-(i+1)*RS;box(21-(i+1)*RN,21-i*RN,y-.3,y,2.2,4.95,cp)}
   box(11.2,21,-9.8,-9.6,2.2,5,cp);box(10.9,11.2,-9.8,0,2.2,5,M.wall);box(11.2,21,-9.8,0,1.9,2.2,M.wall);box(21,21.3,-9.8,0,2.2,5,M.wall);box(11.2,21,-9.8,0,4.75,5,M.wall)}
  /* west base run, corner and return */
- const W={ax:'z',pl:1.94,dir:1},RT={ax:'x',pl:21.2,dir:-1},TALL=S.south==='tall',RX=TALL?2.08:5.4,TT=S.upper==='ceil'?8.95:7.5;
+ const W={ax:'z',pl:1.94,dir:1},RT={ax:'x',pl:21.2,dir:-1},TALL=S.south==='tall',HUT=S.south==='hutch',HZ=HUT?21.95:23.2,RX=TALL?2.08:5.4,TT=S.upper==='ceil'?8.95:7.5;
  box(0,1.94,.33,top0,10.7,14.92,cab);box(0,1.94,.33,top0,17.38,23.2,cab);box(1.94,RX,.33,top0,21.2,23.2,cab);
  box(0,1.75,0,.33,10.7,14.92,cab);box(0,1.75,0,.33,17.38,21.4,cab);box(0,5.4,0,.33,21.4,23.2,cab);if(TALL){box(2.08,5.45,.33,TT,21.26,23.2,cab);[[2.08,3.76],[3.76,5.45]].forEach(([a,b],i)=>{door(RT,a,b,.33,4.3,cab);door(RT,a,b,4.3,TT,cab);const px=i?a+.14:b-.14;pull(RT,px,3.75,'v',.5);pull(RT,px,4.85,'v',.5)})}
+ if(HUT){const HR={ax:'x',pl:21.95,dir:-1};for(let x=.02;x<2;x+=.25)box(x,x+.22,3,TT,23.1,23.2,cab);box(0,2.08,3,TT,23.18,23.2,cab);for(const y of[4.55,5.9,7.25])if(y<TT-.3)box(0,2,y,y+.09,21.95,23.1,cab);box(2,2.08,3,TT,21.95,23.2,cab);box(0,2.08,TT-.12,TT,21.95,23.2,cab);box(2.08,5.45,3,TT,22.01,23.2,cab);door(HR,2.08,3.765,3.02,3.72,cab);door(HR,3.765,5.45,3.02,3.72,cab);pull(HR,2.92,3.37,'h',.1);pull(HR,4.6,3.37,'h',.1);door(HR,2.08,3.765,3.74,TT,cab);door(HR,3.765,5.45,3.74,TT,cab);pull(HR,3.62,4.5,'v',.14)}
  box(0,2.08,top0,3,10.7,14.92,ctr);box(0,2.08,top0,3,17.38,21.12,ctr);box(0,TALL?2.08:5.45,top0,3,21.12,23.2,ctr);
  [[10.7,12.8,'dd'],[12.8,14.92,'dr'],[17.38,19.3,'dr'],[19.3,21.2,'dd']].forEach(([a,b,k])=>bay(W,a,b,.33,top0,k,cab));
  if(!TALL)[[2,3.7,'dd'],[3.7,5.4,'dd']].forEach(([a,b,k])=>bay(RT,a,b,.33,top0,k,cab));
@@ -250,17 +252,17 @@ function build(){
  for(let i=0;i<5;i++)cyl(2.1,2.72,15.3+i*.42,.07,.08,M.dark,'x');
  const U=S.upper,HS=U==='hoodshelf',otr=S.range==='otr'&&!HS;
  if(otr){box(0,1.3,4.95,6.45,15,17.3,M.app);const MW={ax:'z',pl:1.3,dir:1};rb(MW,15.1,16.75,5.1,6.3,0,.02,M.dark);rb(MW,16.8,17.2,5.1,6.3,0,.02,M.dark);cyl(1.38,5.7,16.7,.025,.95,M.app);}
- else if(HS){const wd=tm('walnut'),SY=5.4,RW={ax:'z',pl:1.55,dir:1};box(0,.95,SY,SY+.15,10.7,23.2,wd);box(.95,TALL?2.08:5.4,SY,SY+.15,22.25,23.2,wd);box(0,1.55,SY+.15,H,14.55,17.75,wd);rb(RW,14.56,16.14,SY+.17,H-.02,0,.02,wd);rb(RW,16.16,17.74,SY+.17,H-.02,0,.02,wd);box(.3,1.45,SY-.08,SY,15.1,17.2,M.ss)}
+ else if(HS){const wd=tm('walnut'),SY=5.4,RW={ax:'z',pl:1.55,dir:1};box(0,.95,SY,SY+.15,10.7,HZ,wd);if(!HUT)box(.95,TALL?2.08:5.4,SY,SY+.15,22.25,23.2,wd);box(0,1.55,SY+.15,H,14.55,17.75,wd);rb(RW,14.56,16.14,SY+.17,H-.02,0,.02,wd);rb(RW,16.16,17.74,SY+.17,H-.02,0,.02,wd);box(.3,1.45,SY-.08,SY,15.1,17.2,M.ss)}
  else{const hm=S.app==='panel'?cab:M.app;box(0,1.8,6,6.55,14.97,17.33,hm);box(0,1.1,6.55,H,15.5,16.8,hm)}
  /* backsplash */
  const stdU=U==='std'||U==='ceil',bt=stdU?4.5:U==='shelves'?7.5:HS?5.4:H,top=U==='ceil'?8.95:7.5;
  box(0,.03,3,bt,10.7,23.2,M.bs);box(0,TALL?2.08:5.4,3,bt,23.17,23.2,M.bs);if(stdU||otr)box(0,.03,4.5,otr?4.95:6,14.92,17.38,M.bs);
  /* upper wall */
- if(stdU){box(0,1,4.5,top,10.7,14.92,cab);box(0,1,4.5,top,17.38,23.2,cab);box(1,TALL?2.08:5.4,4.5,top,22.2,23.2,cab);
+ if(stdU){box(0,1,4.5,top,10.7,14.92,cab);box(0,1,4.5,top,17.38,HUT?21.95:23.2,cab);if(!HUT)box(1,TALL?2.08:5.4,4.5,top,22.2,23.2,cab);
   const UW={ax:'z',pl:1,dir:1},UR={ax:'x',pl:22.2,dir:-1};const ub=(run,a,b)=>{if(U==='ceil'){bay(run,a,b,4.5,7.42,'up',cab);bay(run,a,b,7.42,8.95,'up',cab)}else bay(run,a,b,4.5,7.5,'up',cab)};
-  [[10.7,12.8],[12.8,14.92],[17.38,19.8],[19.8,22.2]].forEach(([a,b])=>ub(UW,a,b));if(otr){box(0,1,6.45,top,14.92,17.38,cab);bay(UW,14.92,17.38,6.45,top,'up',cab)}if(!TALL)[[1.06,3.23],[3.23,5.4]].forEach(([a,b])=>ub(UR,a,b));
-  if(eve){box(.8,.95,4.46,4.5,10.8,14.8,M.glow);box(.8,.95,4.46,4.5,17.5,22.1,M.glow);if(!TALL)box(1.1,5.3,4.46,4.5,22.3,22.45,M.glow);for(const[x,z]of[[1.3,12.8],[1.3,19.8],[3.3,21.9]]){const l=new THREE.PointLight(0xffd9ae,.45,7,2);l.position.set(x,4.2,z);grp.add(l)}}}
- else if(U==='shelves'){for(const y of[4.95,6.35]){box(0,.85,y,y+.13,10.7,14.7,M.shelf);box(0,.85,y,y+.13,17.6,23.2,M.shelf);box(.85,TALL?2.08:5.4,y,y+.13,22.35,23.2,M.shelf)}}
+  [[10.7,12.8],[12.8,14.92],[17.38,19.8],[19.8,HUT?21.95:22.2]].forEach(([a,b])=>ub(UW,a,b));if(otr){box(0,1,6.45,top,14.92,17.38,cab);bay(UW,14.92,17.38,6.45,top,'up',cab)}if(!TALL&&!HUT)[[1.06,3.23],[3.23,5.4]].forEach(([a,b])=>ub(UR,a,b));
+  if(eve){box(.8,.95,4.46,4.5,10.8,14.8,M.glow);box(.8,.95,4.46,4.5,17.5,22.1,M.glow);if(!TALL&&!HUT)box(1.1,5.3,4.46,4.5,22.3,22.45,M.glow);for(const[x,z]of[[1.3,12.8],[1.3,19.8],[3.3,21.9]]){const l=new THREE.PointLight(0xffd9ae,.45,7,2);l.position.set(x,4.2,z);grp.add(l)}}}
+ else if(U==='shelves'){for(const y of[4.95,6.35]){box(0,.85,y,y+.13,10.7,14.7,M.shelf);box(0,.85,y,y+.13,17.6,HZ,M.shelf);if(!HUT)box(.85,TALL?2.08:5.4,y,y+.13,22.35,23.2,M.shelf)}}
  /* fridge wall */
  const FR={ax:'x',pl:20.81,dir:-1},topF=U==='ceil'?8.95:7.5;
  if(S.app==='panel'){box(5.5,7.9,0,5.9,20.81,23.2,cab);door(FR,5.5,6.7,2.6,5.9,cab);door(FR,6.7,7.9,2.6,5.9,cab);door(FR,5.5,7.9,.1,2.55,cab);pull(FR,6.55,4.3,'v',1.3);pull(FR,6.85,4.3,'v',1.3);pull(FR,6.7,2.25,'h',.9)}
