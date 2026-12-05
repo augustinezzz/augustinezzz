@@ -146,7 +146,7 @@ function ui(){
  $('#looks').innerHTML=Object.keys(LOOKS).map(n=>`<button data-look="${n}" aria-pressed="${Object.entries(LOOKS[n]).every(([k,v])=>S[k]===v)}">${n}</button>`).join('');
  $('#sched').innerHTML=schedRows().map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 }
-function schedRows(){return[['Perimeter cabinets',`${nm('cab')}, ${nm('door').toLowerCase()} doors`],['Island',`${S.isl==='match'?nm('cab')+' (matches perimeter)':nm('isl')}, layout unchanged`],['Over the range',nm('range')],['Upper wall',nm('upper')],['Countertops',nm('ctr')],['Backsplash',S.bs==='slab'?nm('ctr')+' slab':nm('bs')],['Flooring',nm('floor')],['Hardware and faucets',nm('hw')],['Appliances',nm('app')+(S.app==='panel'?' (fridge and dishwasher paneled; range stainless)':'')],['Wall paint',nm('wall')],['Island pendants',nm('pend')]]}
+function schedRows(){return[['Perimeter cabinets',`${nm('cab')}, ${nm('door').toLowerCase()} doors`],['Island',`${S.isl==='match'?nm('cab')+' (matches perimeter)':nm('isl')}, layout unchanged`],['Over the range',nm('range')],['Upper wall',nm('upper')],['Countertops',nm('ctr')],['Backsplash',S.bs==='slab'?nm('ctr')+' slab':nm('bs')],['Flooring',nm('floor')],['Hardware and faucets',nm('hw')],['Appliances',nm('app')+(S.app==='panel'?' (fridge and dishwasher paneled; range stainless)':'')],['Wall paint',nm('wall')],['Island pendants',nm('pend')],['Dining banquette','CB2 Duncan single L-shaped loveseat banquette, black leather, 77.5″ × 51.5″ (ordered)'],['Dining table','Joss & Main Greco 54″ round pedestal, walnut (ordered)']]}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.k){S[b.dataset.k]=b.dataset.v;after(`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`)}
  else if(b.dataset.look){Object.assign(S,LOOKS[b.dataset.look]);after(`[data-look="${b.dataset.look}"]`)}
@@ -269,6 +269,18 @@ function build(){
  else if(S.pend==='dome'){for(const z of[13,15.8]){cyl(PX,(6.75+H)/2,z,.012,H-6.75,M.cord);const d=new THREE.Mesh(new THREE.SphereGeometry(.55,28,12,0,Math.PI*2,0,Math.PI/2),M.hw);d.material.side=THREE.DoubleSide;d.position.set(PX,6.2,z);d.castShadow=true;grp.add(d);const g=new THREE.CircleGeometry(.36,24);g.rotateX(Math.PI/2);g.translate(PX,6.22,z);grp.add(new THREE.Mesh(g,M.bulb));pl.push([PX,6,z,.8])}}
  else{for(const z of[12.2,16.6])cyl(PX,(6.35+H)/2,z,.01,H-6.35,M.cord);box(PX-.1,PX+.1,6.2,6.35,11.9,16.9,M.hw);box(PX-.07,PX+.07,6.18,6.2,12,16.8,M.bulb);pl.push([PX,6,13.2,.65],[PX,6,15.6,.65])}
  if(eve){for(const[x,y,z,i]of pl){const l=new THREE.PointLight(0xffd6a5,i,18,2);l.position.set(x,y,z);grp.add(l)}const lv=new THREE.PointLight(0xffe0bb,.35,26,2);lv.position.set(17,8.4,14);grp.add(lv)}
+ /* dining nook: CB2 Duncan single L-shaped loveseat banquette (77.5" x 51.5" x 32.75"h, black leather) + Greco 54" round pedestal table (29.5"h, walnut) */
+ {const lea=std({color:C('#1d1b1a'),roughness:.42,envMapIntensity:EI*.6}),pl0=std({color:C('#0f0e0e'),roughness:.6}),L1=77.5/12,L2=51.5/12,D=26/12,B=.55,sh=1.5,bh=32.75/12;
+  box(.1,L1-.1,0,.33,.1,D-.12,pl0);box(.1,D-.12,0,.33,D-.12,L2-.1,pl0);
+  box(0,L1,.33,1.18,0,D,lea);box(0,D,.33,1.18,D,L2,lea);
+  for(let x=B;x<L1-.05;x+=(L1-B)/3)box(x+.02,Math.min(L1,x+(L1-B)/3)-.02,1.18,sh,B,D,lea);
+  box(B+.02,D-.02,1.18,sh,D+.02,L2,lea);box(B+.02,D-.02,1.18,sh,B,D,lea);
+  for(let x=0;x<L1-.05;x+=.54)box(x+.02,Math.min(L1,x+.54)-.02,sh,bh-.06,.05,B,lea);box(0,L1,bh-.06,bh,0,B,lea);
+  for(let z=B;z<L2-.05;z+=.54)box(.05,B,sh,bh-.06,z+.02,Math.min(L2,z+.54)-.02,lea);box(0,B,bh-.06,bh,B,L2,lea);
+  const tw=tm('dwal'),cx=3.9,cz=3.7,top=29.5/12;
+  const tg=new THREE.CylinderGeometry(2.25,2.25,.12,64);tg.translate(cx,top-.06,cz);const tt=new THREE.Mesh(tg,tw);tt.castShadow=tt.receiveShadow=true;grp.add(tt);
+  const bg=new THREE.CylinderGeometry(.62,.85,top-.12,40);bg.translate(cx,(top-.12)/2,cz);const bb=new THREE.Mesh(bg,tw);bb.castShadow=true;grp.add(bb);
+  for(let i=0;i<30;i++){const a=i/30*Math.PI*2,g=new THREE.CylinderGeometry(.055,.055,top-.12,8);const rr=.75;g.translate(cx+Math.cos(a)*rr,(top-.12)/2,cz+Math.sin(a)*rr);const m=new THREE.Mesh(g,tw);m.castShadow=true;grp.add(m)}}
  /* the three existing counter stools */
  {const fr=M.wood,cu=std({color:C('#efebe3'),roughness:.9});for(const z of[12.4,14.4,16.4]){const x=9.1;for(const dz of[-.62,.62]){box(x+.4,x+.55,0,3.1,z+dz-.08,z+dz+.08,fr);box(x-.55,x-.4,0,2.1,z+dz-.08,z+dz+.08,fr)}box(x-.55,x+.55,.6,.72,z-.62,z+.62,fr);const sg=new THREE.CylinderGeometry(.62,.62,.3,24);sg.translate(x,2.15,z);const se=new THREE.Mesh(sg,cu);se.castShadow=true;grp.add(se);cyl(x+.5,3.05,z,.22,1.5,cu,'z')}}
  /* living room context */
@@ -276,7 +288,7 @@ function build(){
  box(16.2,19.3,1.2,1.35,14.9,16.6,M.wood);box(16.5,19,0,1.2,15.2,16.3,M.wood);
 }
 /* camera */
-const VIEWS={overview:['Overview',[29,17,13],[4.5,2.5,16]],living:['From the living room',[17.5,5.4,15.5],[2,3.6,17]],aisle:['Down the aisle',[3.3,5.4,8.2],[2.6,3.4,20]],plan:['Plan view',[11.9,44,12.05],[11.9,0,12]]};
+const VIEWS={overview:['Overview',[29,17,13],[4.5,2.5,16]],living:['From the living room',[17.5,5.4,15.5],[2,3.6,17]],aisle:['Down the aisle',[3.3,5.4,8.2],[2.6,3.4,20]],dining:['Dining nook',[8.2,5.6,10.2],[2.6,1.8,2.4]],plan:['Plan view',[11.9,44,13.5],[11.9,0,12]]};
 let anim=null,curV='overview';const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function camUI(){$('#cams').innerHTML=Object.entries(VIEWS).map(([k,[n]])=>`<button data-cam="${k}" aria-pressed="${k===curV}">${n}</button>`).join('')}
 function go(k){curV=k;camUI();const[,p,t]=VIEWS[k];const tp=new THREE.Vector3(...p),tt=new THREE.Vector3(...t);if(reduce){cam.position.copy(tp);ctl.target.copy(tt);return}anim={t:0,fp:cam.position.clone(),ft:ctl.target.clone(),tp,tt}}
