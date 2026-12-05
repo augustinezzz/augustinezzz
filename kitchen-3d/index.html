@@ -120,7 +120,7 @@ const OPT={
  door:['Door style',[['shaker','Shaker'],['slab','Flat slab']]],
  range:['Over the range',[['otr','Microwave over range'],['chim','Chimney hood']]],
  south:['Wall beside the fridge',[['tall','Full-height cabinets'],['counter','Counter with base cabinets']]],
- upper:['Upper wall',[['std','Upper cabinets'],['ceil','Stacked to ceiling'],['shelves','Open shelves'],['none','No uppers']]],
+ upper:['Upper wall',[['hoodshelf','Hood box and floating shelf'],['std','Upper cabinets'],['ceil','Stacked to ceiling'],['shelves','Open shelves'],['none','No uppers']]],
  ctr:['Countertops',[['quartz','White quartz','@quartz'],['calacatta','Calacatta marble','@calacatta'],['soapstone','Soapstone','@soapstone'],['butcher','Butcher block','@butcher'],['concrete','Concrete','@concrete'],['black','Honed black granite','@black']]],
  bs:['Backsplash',[['trav','Travertine mini brick, today','@trav'],['subway','White subway 3×6','@subway'],['zellige','White zellige','@zellige'],['zgreen','Green zellige','@zgreen'],['stack','Vertical stack 2×8','@stack'],['slab','Slab to match counter','slab']]],
  floor:['Flooring',[['fwoak','White oak plank','@fwoak'],['fnat','Natural oak plank','@fnat'],['fwal','Walnut plank','@fwal'],['fporc','Light porcelain 24×24','@fporc'],['fslate','Charcoal porcelain 24×24','@fslate'],['fconc','Polished concrete','@fconc']]],
@@ -137,8 +137,9 @@ const LOOKS={
  'Moody green':{cab:'forest',isl:'fluted',door:'shaker',range:'chim',upper:'shelves',ctr:'soapstone',bs:'stack',floor:'fnat',hw:'brass',app:'panel',wall:'warm',pend:'dome'},
  'Warm minimal':{cab:'oak',isl:'fluted',door:'slab',range:'chim',upper:'none',ctr:'concrete',bs:'slab',floor:'fporc',hw:'black',app:'panel',wall:'warm',pend:'linear'}};
 const KEY='kitchen-finishes-v2';
-let S=Object.assign({},LOOKS['As it is today'],{light:'day',south:'tall'});
+let S=Object.assign({},LOOKS['As it is today'],{light:'day',south:'tall',upper:'hoodshelf'});
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)for(const k in OPT)if(v[k]&&OPT[k][1].some(i=>i[0]===v[k]))S[k]=v[k]}catch(e){}
+try{if(!localStorage.getItem('kitchen-mig-hoodshelf')){S.upper='hoodshelf';localStorage.setItem('kitchen-mig-hoodshelf','1');localStorage.setItem(KEY,JSON.stringify(S))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const nm=k=>(OPT[k][1].find(i=>i[0]===S[k])||[])[1]||'';
 function swBg(v){if(!v)return'';if(v[0]==='#')return`background:${v}`;if(v[0]==='@')return`background-image:url(${thumb[v.slice(1)]})`;if(v==='slab')return`background-image:url(${thumb[S.ctr]})`;const p=PAINT.find(x=>x[0]===S.cab)[2];return`${p[0]==='#'?'background:'+p:'background-image:url('+thumb[p.slice(1)]+')'};box-shadow:inset 0 0 0 7px var(--bg)`}
@@ -147,7 +148,7 @@ function ui(){
  $('#looks').innerHTML=Object.keys(LOOKS).map(n=>`<button data-look="${n}" aria-pressed="${Object.entries(LOOKS[n]).every(([k,v])=>S[k]===v)}">${n}</button>`).join('');
  $('#sched').innerHTML=schedRows().map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 }
-function schedRows(){return[['Perimeter cabinets',`${nm('cab')}, ${nm('door').toLowerCase()} doors`],['Island',`${S.isl==='match'?nm('cab')+' (matches perimeter)':nm('isl')}, layout unchanged`],['Over the range',nm('range')],['Wall beside the fridge',nm('south')],['Upper wall',nm('upper')],['Countertops',nm('ctr')],['Backsplash',S.bs==='slab'?nm('ctr')+' slab':nm('bs')],['Flooring',nm('floor')],['Hardware and faucets',nm('hw')],['Appliances',nm('app')+(S.app==='panel'?' (fridge and dishwasher paneled; range stainless)':'')],['Wall paint',nm('wall')],['Island pendants',nm('pend')],['Dining banquette','CB2 Duncan single L-shaped loveseat banquette, black leather, 77.5″ × 51.5″ (ordered)'],['Dining table','Joss & Main Greco 54″ round pedestal, walnut (ordered)']]}
+function schedRows(){return[['Perimeter cabinets',`${nm('cab')}, ${nm('door').toLowerCase()} doors`],['Island',`${S.isl==='match'?nm('cab')+' (matches perimeter)':nm('isl')}, layout unchanged`],['Over the range',S.upper==='hoodshelf'?'Walnut hood box with insert, floating walnut shelf':nm('range')],['Wall beside the fridge',nm('south')],['Upper wall',nm('upper')],['Countertops',nm('ctr')],['Backsplash',S.bs==='slab'?nm('ctr')+' slab':nm('bs')],['Flooring',nm('floor')],['Hardware and faucets',nm('hw')],['Appliances',nm('app')+(S.app==='panel'?' (fridge and dishwasher paneled; range stainless)':'')],['Wall paint',nm('wall')],['Island pendants',nm('pend')],['Dining banquette','CB2 Duncan single L-shaped loveseat banquette, black leather, 77.5″ × 51.5″ (ordered)'],['Dining table','Joss & Main Greco 54″ round pedestal, walnut (ordered)']]}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.k){S[b.dataset.k]=b.dataset.v;after(`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`)}
  else if(b.dataset.look){Object.assign(S,LOOKS[b.dataset.look]);after(`[data-look="${b.dataset.look}"]`)}
@@ -247,11 +248,12 @@ function build(){
  for(const[x,z,r]of[[.6,15.5,.22],[.6,16.8,.26],[1.45,15.5,.26],[1.45,16.8,.22]]){const g=new THREE.RingGeometry(r*.8,r,32);g.rotateX(-Math.PI/2);g.translate(x,3.004,z);grp.add(new THREE.Mesh(g,M.ring))}
  const RG={ax:'z',pl:2.06,dir:1};rb(RG,15.05,17.25,.45,2.45,0,.04,M.ss);rb(RG,15.4,16.9,.95,2.05,.04,.046,M.dark);cyl(2.24,2.3,16.15,.03,2,M.ss,'z');
  for(let i=0;i<5;i++)cyl(2.1,2.72,15.3+i*.42,.07,.08,M.dark,'x');
- const U=S.upper,otr=S.range==='otr';
+ const U=S.upper,HS=U==='hoodshelf',otr=S.range==='otr'&&!HS;
  if(otr){box(0,1.3,4.95,6.45,15,17.3,M.app);const MW={ax:'z',pl:1.3,dir:1};rb(MW,15.1,16.75,5.1,6.3,0,.02,M.dark);rb(MW,16.8,17.2,5.1,6.3,0,.02,M.dark);cyl(1.38,5.7,16.7,.025,.95,M.app);}
+ else if(HS){const wd=tm('walnut'),SY=5.4,RW={ax:'z',pl:1.55,dir:1};box(0,.95,SY,SY+.15,10.7,23.2,wd);box(.95,TALL?2.08:5.4,SY,SY+.15,22.25,23.2,wd);box(0,1.55,SY+.15,H,14.55,17.75,wd);rb(RW,14.56,16.14,SY+.17,H-.02,0,.02,wd);rb(RW,16.16,17.74,SY+.17,H-.02,0,.02,wd);box(.3,1.45,SY-.08,SY,15.1,17.2,M.ss)}
  else{const hm=S.app==='panel'?cab:M.app;box(0,1.8,6,6.55,14.97,17.33,hm);box(0,1.1,6.55,H,15.5,16.8,hm)}
  /* backsplash */
- const stdU=U==='std'||U==='ceil',bt=stdU?4.5:U==='shelves'?7.5:H,top=U==='ceil'?8.95:7.5;
+ const stdU=U==='std'||U==='ceil',bt=stdU?4.5:U==='shelves'?7.5:HS?5.4:H,top=U==='ceil'?8.95:7.5;
  box(0,.03,3,bt,10.7,23.2,M.bs);box(0,TALL?2.08:5.4,3,bt,23.17,23.2,M.bs);if(stdU||otr)box(0,.03,4.5,otr?4.95:6,14.92,17.38,M.bs);
  /* upper wall */
  if(stdU){box(0,1,4.5,top,10.7,14.92,cab);box(0,1,4.5,top,17.38,23.2,cab);box(1,TALL?2.08:5.4,4.5,top,22.2,23.2,cab);
