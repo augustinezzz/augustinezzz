@@ -225,10 +225,14 @@ function build(){
  {const RS=.68,RN=.7,N=14,X=11.2,cp=std({color:C('#b6ae9f'),roughness:1}),wh=std({color:C('#f3f2ee'),roughness:.5});
   const slope=(x0,y0,x1,y1,z,w,h)=>{const g=new THREE.BoxGeometry(Math.hypot(x1-x0,y1-y0),h,w);g.rotateZ(Math.atan2(y1-y0,x1-x0));g.translate((x0+x1)/2,(y0+y1)/2,z);const m=new THREE.Mesh(g,wh);m.castShadow=true;grp.add(m)};
   const st=x=>(Math.floor((x-X)/RN)+1)*RS,yr=x=>RS*(1+(x-X)/RN)+2.75;
-  for(let i=0;i<N;i++){const x=X+i*RN,y=(i+1)*RS;box(x,21,0,y,5.12,8.38,cp);box(x,21,0,y+.12,5,5.12,wh);box(x,21,0,y+.12,8.38,8.5,wh)}
+  for(let i=0;i<N-3;i++){const x=X+i*RN,y=(i+1)*RS;box(x,21,0,y,5.12,8.38,cp);box(x,21,0,y+.12,5,5.12,wh);box(x,21,0,y+.12,8.38,8.5,wh)}
+  /* landing: the 12th step becomes a full-width platform where the stair turns */
+  const LX=X+(N-3)*RN,LY=(N-2)*RS;box(LX,21,LY-.25,LY,2.2,8.5,cp);box(LX,21,LY-.75,LY-.25,2.2,8.5,wh);
+  const guard=(x0,x1,z0,z1)=>{const top=LY+3;box(x0-.06,x1+.06,top-.12,top,z0-.06,z1+.06,wh);const len=Math.max(x1-x0,z1-z0);for(let d=.2;d<len-.1;d+=.36){const x=x1-x0>z1-z0?x0+d:x0,z=x1-x0>z1-z0?z0:z0+d;box(x-.03,x+.03,LY,top-.12,z-.03,z+.03,wh)}};
+  guard(LX,LX,2.2,5);guard(LX,21,8.44,8.44);
   const rail=(z,x0,x1)=>{slope(x0,yr(x0),x1,yr(x1),z,.16,.12);for(let x=x0+.25;x<x1-.1;x+=.36)box(x-.03,x+.03,st(x)+.12,yr(x),z-.03,z+.03,wh);box(x0-.15,x0+.15,0,yr(x0)+.35,z-.15,z+.15,wh)};
-  rail(5.06,X+.15,21);
-  box(11.12,11.3,2.95,3.1,2.2,5.1,wh);box(11.14,11.28,0,.12,2.2,5,wh);for(let z=2.45;z<4.9;z+=.36)box(11.18,11.24,.12,2.95,z-.03,z+.03,wh);box(11.06,11.36,0,3.4,4.9,5.2,wh);rail(8.44,X+.15,21);
+  rail(5.06,X+.15,LX);
+  box(11.12,11.3,2.95,3.1,2.2,5.1,wh);box(11.14,11.28,0,.12,2.2,5,wh);for(let z=2.45;z<4.9;z+=.36)box(11.18,11.24,.12,2.95,z-.03,z+.03,wh);box(11.06,11.36,0,3.4,4.9,5.2,wh);rail(8.44,X+.15,LX);
   for(let i=0;i<N;i++){const y=-(i+1)*RS;box(21-(i+1)*RN,21-i*RN,y-.3,y,2.2,4.95,cp)}
   box(11.2,21,-9.8,-9.6,2.2,5,cp);box(10.9,11.2,-9.8,0,2.2,5,M.wall);box(11.2,21,-9.8,0,1.9,2.2,M.wall);box(21,21.3,-9.8,0,2.2,5,M.wall);box(11.2,21,-9.8,0,4.75,5,M.wall)}
  /* west base run, corner and return */
@@ -304,7 +308,7 @@ function build(){
   const cur=std({color:C('#f5f2ec'),roughness:1,transparent:true,opacity:.86});for(const[a,b]of[[10.3,11.5],[15.7,17.6],[20.15,21.05]])for(let z=a,k=0;z<b;z+=.18,k++)box(23.45+(k%2)*.12,23.6+(k%2)*.12,.05,8.65,z,z+.2,cur);box(23.55,23.62,8.65,8.75,9.5,21,dk)}
 }
 /* camera */
-const VIEWS={overview:['Overview',[29,17,13],[4.5,2.5,16]],living:['From the living room',[17.5,5.4,15.5],[2,3.6,17]],aisle:['Down the aisle',[3.3,5.4,8.2],[2.6,3.4,20]],dining:['Dining nook',[8.2,5.6,10.2],[2.6,1.8,2.4]],stairs:['Stairs',[7.2,8.5,11.5],[15,0,4.5]],plan:['Plan view',[11.9,44,13.5],[11.9,0,12]]};
+const VIEWS={overview:['Overview',[29,17,13],[4.5,2.5,16]],living:['From the living room',[17.5,5.4,15.5],[2,3.6,17]],aisle:['Down the aisle',[3.3,5.4,8.2],[2.6,3.4,20]],dining:['Dining nook',[8.2,5.6,10.2],[2.6,1.8,2.4]],stairs:['Stairs',[9,10.5,17.5],[16.5,4,5]],plan:['Plan view',[11.9,44,13.5],[11.9,0,12]]};
 let anim=null,curV='overview';const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function camUI(){$('#cams').innerHTML=Object.entries(VIEWS).map(([k,[n]])=>`<button data-cam="${k}" aria-pressed="${k===curV}">${n}</button>`).join('')}
 function go(k){curV=k;camUI();const[,p,t]=VIEWS[k];const tp=new THREE.Vector3(...p),tt=new THREE.Vector3(...t);if(reduce){cam.position.copy(tp);ctl.target.copy(tt);return}anim={t:0,fp:cam.position.clone(),ft:ctl.target.clone(),tp,tt}}
