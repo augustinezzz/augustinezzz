@@ -9,25 +9,35 @@
    PICTURE the live 3D kitchen built from the floor plan, walls fading toward the camera
    COLOUR white board, near-black ink; the chosen finishes supply all the colour
    TYPE Hanken Grotesk, weight contrast only
-   LAYOUT laptop: model fills the left, finish board scrolls on the right; phone: model sticky on top, board below */
+   LAYOUT model fills the screen; finish board floats top-right and folds to a pill; phone: board is a bottom sheet */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141413);--ink:light-dark(#1a1a18,#efeee9);--mute:light-dark(#66645e,#a5a39c);--line:light-dark(#e6e4df,#2f2e2b);--stage:light-dark(#ebe8e2,#1e1d1b);--chip:light-dark(#f4f3ef,#23221f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,-apple-system,sans-serif;overflow-x:clip}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100%}
-.view{position:relative;background:var(--stage);overflow:hidden}
+.app{position:relative;height:100%;overflow:hidden}
+.view{position:absolute;inset:0;background:var(--stage);overflow:hidden}
 .view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .head{position:absolute;left:20px;top:16px;right:20px;pointer-events:none}
+.app:not(.pmin) .head{right:420px}
 h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700;text-wrap:balance}
 .sub{color:var(--mute);font-size:14px;margin:6px 0 0;max-width:52ch}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
 .cams{position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:6px}
+.app:not(.pmin) .cams{right:420px}
 button{font:inherit;color:inherit;cursor:pointer}
 .cams button{font-size:14px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg)}
 .cams button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.panel{overflow-y:auto;border-left:1px solid var(--line);padding:18px 22px 40px}
+.panel{position:absolute;top:16px;right:16px;width:380px;max-height:calc(100% - 32px);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.08);z-index:3}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 10px 22px;border-bottom:1px solid var(--line);cursor:pointer}
 .panel h2{font-size:17px;margin:0;font-weight:700}
+.tog{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--chip);display:grid;place-items:center;flex:none}
+.tog svg{width:16px;height:16px;transition:transform .2s}
+.pb{overflow-y:auto;padding:12px 22px 28px;overscroll-behavior:contain}
+.app.pmin .panel{width:auto}
+.app.pmin .pb{display:none}
+.app.pmin .ph{border-bottom:0;padding-left:18px}
+.app.pmin .tog svg{transform:rotate(180deg)}
 .lede{font-size:14px;color:var(--mute);margin:4px 0 12px}
 .grp{padding:14px 0;border-top:1px solid var(--line)}
 .grp h3{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;font-weight:600}
@@ -45,23 +55,26 @@ td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
 td:first-child{color:var(--mute);width:44%;padding-right:10px}
 .copy{margin-top:12px;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
 .note{font-size:13px;color:var(--mute);margin:12px 0 0}
-@media(max-width:760px){html,body{height:auto}.app{display:block}.view{position:sticky;top:0;height:52svh;z-index:2}.panel{border-left:0;padding:16px}h1{font-size:26px}.sub{font-size:13px;max-width:34ch}.cams{bottom:10px;left:10px;right:10px}.cams button{min-height:36px;padding:0 11px;font-size:13px}}
+@media(max-width:760px){.app:not(.pmin) .head,.app:not(.pmin) .cams{right:10px}.panel{top:auto;left:10px;right:10px;bottom:62px;width:auto;max-height:52%}.app.pmin .panel{left:auto}.pb{padding:10px 16px 20px}h1{font-size:26px}.sub{font-size:13px;max-width:34ch}.cams{bottom:10px;left:10px;right:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cams button{flex:none;min-height:38px;padding:0 12px;font-size:13px}.app:not(.pmin) .sub{display:none}}
+@media(max-width:760px){.app.pmin .tog svg{transform:none}.app:not(.pmin) .tog svg{transform:rotate(180deg)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
-<div class="app">
+<div class="app" id="app">
  <div class="view" id="view">
   <div class="load" id="load">Loading the 3D model…</div>
-  <div class="head"><h1>Kitchen remodel</h1><p class="sub">Built from your floor plan: kitchen and living area 13′11″ × 22′11″. The island stays exactly as drawn, about 3′6″ × 6′10″ with a double sink. Ceiling assumed 9′. Drag to orbit, scroll or pinch to zoom, right-drag to pan.</p></div>
+  <div class="head"><h1>Kitchen remodel</h1><p class="sub">Built from your floor plan: kitchen and living area 13′11″ × 22′11″. Opens on your kitchen as it is today, from your photo. The island stays exactly as it is. Ceiling assumed 9′. Drag to orbit, scroll or pinch to zoom, right-drag to pan.</p></div>
   <div class="cams" id="cams"></div>
  </div>
- <aside class="panel">
-  <h2>Finish board</h2>
+ <aside class="panel" aria-label="Finish board">
+  <div class="ph" id="ph"><h2>Finish board</h2><button class="tog" id="tog" aria-expanded="true" aria-controls="pb" aria-label="Minimize finish board"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10l5-5 5 5"/></svg></button></div>
+  <div class="pb" id="pb">
   <p class="lede">Start from a look, then change any finish. Your choices are remembered in this browser.</p>
   <div class="chips looks" id="looks"></div>
   <div id="opts"></div>
   <div class="grp"><h3>Finish schedule</h3><table id="sched"></table>
    <button class="copy" id="copy">Copy finish list</button>
    <p class="note">Dimensions are scaled from the listing plan, which notes they are approximate. Confirm on site before ordering.</p></div>
+  </div>
  </aside>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -92,6 +105,8 @@ const TX={
  zellige:{f:()=>tiles(8,8,['#f3efe6','#e9e2d3','#f8f5ee','#ece6da'],'#ddd6c8',0,.1,1),s:2,r:.12},
  zgreen:{f:()=>tiles(8,8,['#4f7a66','#5c8973','#426e5a','#6a9581'],'#cfd3c8',0,.12,1),s:2,r:.12},
  stack:{f:()=>tiles(8,2,['#d8d2c6','#cfc8bb','#ddd8cd'],'#bdb6a8',0,.05,1),s:1.333,r:.25},
+ trav:{f:()=>tiles(6,12,['#b89a74','#a88a63','#c2a682','#9c7f5a','#b39069'],'#d3c4a8',1,.14),s:2,r:.7},
+ dwal:{f:()=>wood('#4d3426',.12,5),s:2.5,r:.5},
  fwoak:{f:()=>wood('#d1b48f',.1,8,1),s:5,r:.6},fnat:{f:()=>wood('#b8875a',.12,8,1),s:5,r:.55},fwal:{f:()=>wood('#5f402b',.14,8,1),s:5,r:.5},
  fporc:{f:()=>tiles(2,2,['#e5e2dc','#dfdbd4'],'#c8c3bb',0,.03),s:4,r:.35},
  fslate:{f:()=>tiles(2,2,['#54524e','#5b5955'],'#3e3c39',0,.05),s:4,r:.5},
@@ -99,38 +114,40 @@ const TX={
 const canv={},thumb={},texC={};
 Object.keys(TX).forEach((k,i)=>{seed=i*977+13;const c=TX[k].f();canv[k]=c;const s=document.createElement('canvas');s.width=s.height=88;s.getContext('2d').drawImage(c,0,0,200,200,0,0,88,88);thumb[k]=s.toDataURL()});
 /* ---------- options ---------- */
-const PAINT=[['warmwhite','Warm white','#ece8df'],['greige','Greige','#c9bfae'],['sage','Sage','#98a48b'],['forest','Forest green','#2f4a3e'],['navy','Ink navy','#283752'],['charcoal','Charcoal','#3a3a3a'],['oak','Rift white oak','@oak'],['walnut','Walnut','@walnut']];
+const PAINT=[['mist','Mist gray','#aeb8bd'],['warmwhite','Warm white','#ece8df'],['greige','Greige','#c9bfae'],['sage','Sage','#98a48b'],['forest','Forest green','#2f4a3e'],['navy','Ink navy','#283752'],['charcoal','Charcoal','#3a3a3a'],['oak','Rift white oak','@oak'],['walnut','Walnut','@walnut']];
 const OPT={
  cab:['Perimeter cabinets',PAINT],
- isl:['Island finish',[['match','Match perimeter','match'],...PAINT]],
+ isl:['Island finish',[['fluted','Fluted walnut, today','@dwal'],['match','Match perimeter','match'],...PAINT]],
  door:['Door style',[['shaker','Shaker'],['slab','Flat slab']]],
+ range:['Over the range',[['otr','Microwave over range'],['chim','Chimney hood']]],
  upper:['Upper wall',[['std','Upper cabinets'],['ceil','Stacked to ceiling'],['shelves','Open shelves'],['none','No uppers']]],
  ctr:['Countertops',[['quartz','White quartz','@quartz'],['calacatta','Calacatta marble','@calacatta'],['soapstone','Soapstone','@soapstone'],['butcher','Butcher block','@butcher'],['concrete','Concrete','@concrete'],['black','Honed black granite','@black']]],
- bs:['Backsplash',[['subway','White subway 3×6','@subway'],['zellige','White zellige','@zellige'],['zgreen','Green zellige','@zgreen'],['stack','Vertical stack 2×8','@stack'],['slab','Slab to match counter','slab']]],
+ bs:['Backsplash',[['trav','Travertine mini brick, today','@trav'],['subway','White subway 3×6','@subway'],['zellige','White zellige','@zellige'],['zgreen','Green zellige','@zgreen'],['stack','Vertical stack 2×8','@stack'],['slab','Slab to match counter','slab']]],
  floor:['Flooring',[['fwoak','White oak plank','@fwoak'],['fnat','Natural oak plank','@fnat'],['fwal','Walnut plank','@fwal'],['fporc','Light porcelain 24×24','@fporc'],['fslate','Charcoal porcelain 24×24','@fslate'],['fconc','Polished concrete','@fconc']]],
  hw:['Hardware and faucets',[['brass','Brushed brass','#b8935a'],['black','Matte black','#232323'],['nickel','Polished nickel','#c9cbcc'],['bronze','Oil-rubbed bronze','#4b3a2b']]],
  app:['Appliances',[['stainless','Stainless'],['blackss','Black stainless'],['panel','Panel-ready']]],
  wall:['Wall paint',[['white','Pure white','#f4f3ef'],['warm','Warm white','#ebe5d9'],['greige','Light greige','#d6cfc2'],['sage','Pale sage','#d2d7c6'],['clay','Soft clay','#e2cdbd']]],
- pend:['Island pendants',[['globe','Glass globes'],['dome','Metal domes'],['linear','Linear bar']]],
+ pend:['Island pendants',[['cyl','Slim black cylinders'],['globe','Glass globes'],['dome','Metal domes'],['linear','Linear bar']]],
  light:['Time of day',[['day','Daylight'],['eve','Evening']]]};
 const LOOKS={
- 'Soft sage':{cab:'sage',isl:'match',door:'shaker',upper:'std',ctr:'quartz',bs:'zellige',floor:'fwoak',hw:'brass',app:'stainless',wall:'white',pend:'globe'},
- 'Classic white':{cab:'warmwhite',isl:'match',door:'shaker',upper:'ceil',ctr:'calacatta',bs:'subway',floor:'fnat',hw:'nickel',app:'stainless',wall:'white',pend:'dome'},
- 'Two-tone':{cab:'warmwhite',isl:'navy',door:'shaker',upper:'std',ctr:'quartz',bs:'subway',floor:'fwoak',hw:'brass',app:'stainless',wall:'warm',pend:'globe'},
- 'Moody green':{cab:'forest',isl:'match',door:'shaker',upper:'shelves',ctr:'soapstone',bs:'stack',floor:'fnat',hw:'brass',app:'panel',wall:'warm',pend:'dome'},
- 'Warm minimal':{cab:'oak',isl:'match',door:'slab',upper:'none',ctr:'concrete',bs:'slab',floor:'fporc',hw:'black',app:'panel',wall:'warm',pend:'linear'}};
-const KEY='kitchen-finishes-v1';
-let S=Object.assign({},LOOKS['Soft sage'],{light:'day'});
+ 'As it is today':{cab:'mist',isl:'fluted',door:'shaker',range:'otr',upper:'std',ctr:'quartz',bs:'trav',floor:'fwoak',hw:'nickel',app:'stainless',wall:'warm',pend:'cyl'},
+ 'Soft sage':{cab:'sage',isl:'fluted',door:'shaker',range:'chim',upper:'std',ctr:'quartz',bs:'zellige',floor:'fwoak',hw:'brass',app:'stainless',wall:'white',pend:'globe'},
+ 'Classic white':{cab:'warmwhite',isl:'match',door:'shaker',range:'chim',upper:'ceil',ctr:'calacatta',bs:'subway',floor:'fnat',hw:'nickel',app:'stainless',wall:'white',pend:'dome'},
+ 'Two-tone':{cab:'warmwhite',isl:'navy',door:'shaker',range:'chim',upper:'std',ctr:'quartz',bs:'subway',floor:'fwoak',hw:'brass',app:'stainless',wall:'warm',pend:'globe'},
+ 'Moody green':{cab:'forest',isl:'fluted',door:'shaker',range:'chim',upper:'shelves',ctr:'soapstone',bs:'stack',floor:'fnat',hw:'brass',app:'panel',wall:'warm',pend:'dome'},
+ 'Warm minimal':{cab:'oak',isl:'fluted',door:'slab',range:'chim',upper:'none',ctr:'concrete',bs:'slab',floor:'fporc',hw:'black',app:'panel',wall:'warm',pend:'linear'}};
+const KEY='kitchen-finishes-v2';
+let S=Object.assign({},LOOKS['As it is today'],{light:'day'});
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)for(const k in OPT)if(v[k]&&OPT[k][1].some(i=>i[0]===v[k]))S[k]=v[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const nm=k=>(OPT[k][1].find(i=>i[0]===S[k])||[])[1]||'';
-function swBg(v){if(!v)return'';if(v[0]==='#')return`background:${v}`;if(v[0]==='@')return`background-image:url(${thumb[v.slice(1)]})`;if(v==='slab')return`background-image:url(${thumb[S.ctr]})`;const p=PAINT.find(x=>x[0]===S.cab)[2];return`background:${p[0]==='#'?p:'#cfae84'};box-shadow:inset 0 0 0 7px var(--bg)`}
+function swBg(v){if(!v)return'';if(v[0]==='#')return`background:${v}`;if(v[0]==='@')return`background-image:url(${thumb[v.slice(1)]})`;if(v==='slab')return`background-image:url(${thumb[S.ctr]})`;const p=PAINT.find(x=>x[0]===S.cab)[2];return`${p[0]==='#'?'background:'+p:'background-image:url('+thumb[p.slice(1)]+')'};box-shadow:inset 0 0 0 7px var(--bg)`}
 function ui(){
  $('#opts').innerHTML=Object.entries(OPT).map(([k,[lab,items]])=>{const sw=items[0].length>2;return`<div class="grp"><h3>${lab}<span>${nm(k)}</span></h3><div class="${sw?'sw':'chips'}">${items.map(([id,n,v])=>`<button data-k="${k}" data-v="${id}" aria-pressed="${S[k]===id}" title="${n}" aria-label="${n}" ${sw?`style="${swBg(v)}"`:''}>${sw?'':n}</button>`).join('')}</div></div>`}).join('');
  $('#looks').innerHTML=Object.keys(LOOKS).map(n=>`<button data-look="${n}" aria-pressed="${Object.entries(LOOKS[n]).every(([k,v])=>S[k]===v)}">${n}</button>`).join('');
  $('#sched').innerHTML=schedRows().map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 }
-function schedRows(){return[['Perimeter cabinets',`${nm('cab')}, ${nm('door').toLowerCase()} doors`],['Island',`${S.isl==='match'?nm('cab')+' (matches perimeter)':nm('isl')}, layout unchanged`],['Upper wall',nm('upper')],['Countertops',nm('ctr')],['Backsplash',S.bs==='slab'?nm('ctr')+' slab':nm('bs')],['Flooring',nm('floor')],['Hardware and faucets',nm('hw')],['Appliances',nm('app')+(S.app==='panel'?' (fridge and dishwasher paneled; range stainless)':'')],['Range hood',S.app==='panel'?'Plaster-style, cabinet color':nm('app')+' chimney hood'],['Wall paint',nm('wall')],['Island pendants',nm('pend')]]}
+function schedRows(){return[['Perimeter cabinets',`${nm('cab')}, ${nm('door').toLowerCase()} doors`],['Island',`${S.isl==='match'?nm('cab')+' (matches perimeter)':nm('isl')}, layout unchanged`],['Over the range',nm('range')],['Upper wall',nm('upper')],['Countertops',nm('ctr')],['Backsplash',S.bs==='slab'?nm('ctr')+' slab':nm('bs')],['Flooring',nm('floor')],['Hardware and faucets',nm('hw')],['Appliances',nm('app')+(S.app==='panel'?' (fridge and dishwasher paneled; range stainless)':'')],['Wall paint',nm('wall')],['Island pendants',nm('pend')]]}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.k){S[b.dataset.k]=b.dataset.v;after(`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`)}
  else if(b.dataset.look){Object.assign(S,LOOKS[b.dataset.look]);after(`[data-look="${b.dataset.look}"]`)}
@@ -138,6 +155,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 function after(sel){save();ui();build();const f=document.querySelector(sel);if(f)f.focus({preventScroll:true})}
 $('#copy').onclick=async()=>{const t='Kitchen finish schedule\n'+schedRows().map(([a,b])=>`- ${a}: ${b}`).join('\n');try{await navigator.clipboard.writeText(t);$('#copy').textContent='Copied'}catch(e){$('#copy').textContent='Copy blocked by browser'}setTimeout(()=>$('#copy').textContent='Copy finish list',1800)};
 ui();
+const PK='kitchen-panel-min';
+function setMin(m){$('#app').classList.toggle('pmin',m);$('#tog').setAttribute('aria-expanded',String(!m));$('#tog').setAttribute('aria-label',m?'Open finish board':'Minimize finish board');try{localStorage.setItem(PK,m?'1':'')}catch(e){}}
+let pm0=matchMedia('(max-width:760px)').matches;try{const v=localStorage.getItem(PK);if(v!==null)pm0=v==='1'}catch(e){}setMin(pm0);
+$('#ph').addEventListener('click',()=>setMin(!$('#app').classList.contains('pmin')));
 /* ---------- three.js scene ---------- */
 const view=$('#view');
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;view.prepend(R.domElement);
@@ -154,7 +175,7 @@ function tm(k,ex){const m=std(Object.assign({map:texture(k),roughness:TX[k].r},e
 function finish(id){const p=PAINT.find(x=>x[0]===id)[2];return p[0]==='@'?tm(p.slice(1)):std({color:C(p),roughness:.48})}
 function mats(){const hw={brass:['#c09a5b',.32,1],black:['#262626',.55,.4],nickel:['#d9dbdc',.18,1],bronze:['#4e3a2a',.4,.9]}[S.hw];
  const ss=std({color:C('#c9cacb'),metalness:.9,roughness:.32});const cab=finish(S.cab),ctr=tm(S.ctr),eve=S.light==='eve';
- return{cab,isl:S.isl==='match'?cab:finish(S.isl),ctr,bs:S.bs==='slab'?ctr:tm(S.bs),floor:tm(S.floor),ss,
+ return{cab,isl:S.isl==='match'?cab:S.isl==='fluted'?tm('dwal'):finish(S.isl),ctr,bs:S.bs==='slab'?ctr:tm(S.bs),floor:tm(S.floor),ss,
   hw:std({color:C(hw[0]),roughness:hw[1],metalness:hw[2]}),app:S.app==='blackss'?std({color:C('#3b3b3c'),metalness:.75,roughness:.38}):ss,
   wall:std({color:C(OPT.wall[1].find(x=>x[0]===S.wall)[2]),roughness:.92}),
   glass:std({color:C('#cfe2ec'),transparent:true,opacity:.3,roughness:.05,emissive:C(eve?'#1b2333':'#e4f0f7'),emissiveIntensity:eve?.7:.6}),
@@ -213,14 +234,16 @@ function build(){
  for(const[x,z,r]of[[.6,15.5,.22],[.6,16.8,.26],[1.45,15.5,.26],[1.45,16.8,.22]]){const g=new THREE.RingGeometry(r*.8,r,32);g.rotateX(-Math.PI/2);g.translate(x,3.004,z);grp.add(new THREE.Mesh(g,M.ring))}
  const RG={ax:'z',pl:2.06,dir:1};rb(RG,15.05,17.25,.45,2.45,0,.04,M.ss);rb(RG,15.4,16.9,.95,2.05,.04,.046,M.dark);cyl(2.24,2.3,16.15,.03,2,M.ss,'z');
  for(let i=0;i<5;i++)cyl(2.1,2.72,15.3+i*.42,.07,.08,M.dark,'x');
- const hm=S.app==='panel'?cab:M.app;box(0,1.8,6,6.55,14.97,17.33,hm);box(0,1.1,6.55,H,15.5,16.8,hm);
+ const U=S.upper,otr=S.range==='otr';
+ if(otr){box(0,1.3,4.95,6.45,15,17.3,M.app);const MW={ax:'z',pl:1.3,dir:1};rb(MW,15.1,16.75,5.1,6.3,0,.02,M.dark);rb(MW,16.8,17.2,5.1,6.3,0,.02,M.dark);cyl(1.38,5.7,16.7,.025,.95,M.app);}
+ else{const hm=S.app==='panel'?cab:M.app;box(0,1.8,6,6.55,14.97,17.33,hm);box(0,1.1,6.55,H,15.5,16.8,hm)}
  /* backsplash */
- const U=S.upper,stdU=U==='std'||U==='ceil',bt=stdU?4.5:U==='shelves'?7.5:H,top=U==='ceil'?8.95:7.5;
- box(0,.03,3,bt,10.7,23.2,M.bs);box(0,5.4,3,bt,23.17,23.2,M.bs);if(stdU)box(0,.03,4.5,6,14.92,17.38,M.bs);
+ const stdU=U==='std'||U==='ceil',bt=stdU?4.5:U==='shelves'?7.5:H,top=U==='ceil'?8.95:7.5;
+ box(0,.03,3,bt,10.7,23.2,M.bs);box(0,5.4,3,bt,23.17,23.2,M.bs);if(stdU||otr)box(0,.03,4.5,otr?4.95:6,14.92,17.38,M.bs);
  /* upper wall */
  if(stdU){box(0,1,4.5,top,10.7,14.92,cab);box(0,1,4.5,top,17.38,23.2,cab);box(1,5.4,4.5,top,22.2,23.2,cab);
   const UW={ax:'z',pl:1,dir:1},UR={ax:'x',pl:22.2,dir:-1};const ub=(run,a,b)=>{if(U==='ceil'){bay(run,a,b,4.5,7.42,'up',cab);bay(run,a,b,7.42,8.95,'up',cab)}else bay(run,a,b,4.5,7.5,'up',cab)};
-  [[10.7,12.8],[12.8,14.92],[17.38,19.8],[19.8,22.2]].forEach(([a,b])=>ub(UW,a,b));[[1.06,3.23],[3.23,5.4]].forEach(([a,b])=>ub(UR,a,b));
+  [[10.7,12.8],[12.8,14.92],[17.38,19.8],[19.8,22.2]].forEach(([a,b])=>ub(UW,a,b));if(otr){box(0,1,6.45,top,14.92,17.38,cab);bay(UW,14.92,17.38,6.45,top,'up',cab)}[[1.06,3.23],[3.23,5.4]].forEach(([a,b])=>ub(UR,a,b));
   if(eve){box(.8,.95,4.46,4.5,10.8,14.8,M.glow);box(.8,.95,4.46,4.5,17.5,22.1,M.glow);box(1.1,5.3,4.46,4.5,22.3,22.45,M.glow);for(const[x,z]of[[1.3,12.8],[1.3,19.8],[3.3,21.9]]){const l=new THREE.PointLight(0xffd9ae,.45,7,2);l.position.set(x,4.2,z);grp.add(l)}}}
  else if(U==='shelves'){for(const y of[4.95,6.35]){box(0,.85,y,y+.13,10.7,14.7,M.shelf);box(0,.85,y,y+.13,17.6,23.2,M.shelf);box(.85,5.4,y,y+.13,22.35,23.2,M.shelf)}}
  /* fridge wall */
@@ -228,22 +251,27 @@ function build(){
  if(S.app==='panel'){box(5.5,7.9,0,5.9,20.81,23.2,cab);door(FR,5.5,6.7,2.6,5.9,cab);door(FR,6.7,7.9,2.6,5.9,cab);door(FR,5.5,7.9,.1,2.55,cab);pull(FR,6.55,4.3,'v',1.3);pull(FR,6.85,4.3,'v',1.3);pull(FR,6.7,2.25,'h',.9)}
  else{box(5.5,7.9,0,5.9,20.81,23.2,M.app);rb(FR,5.5+G,6.7-G/2,2.6,5.88,0,.08,M.app);rb(FR,6.7+G/2,7.9-G,2.6,5.88,0,.08,M.app);rb(FR,5.5+G,7.9-G,.1,2.55,0,.08,M.app);const FH={ax:'x',pl:20.83,dir:-1};pull(FH,6.55,4.3,'v',1.6,M.ss);pull(FH,6.85,4.3,'v',1.6,M.ss);pull(FH,6.7,2.25,'h',1.2,M.ss)}
  box(5.5,7.9,5.95,topF,20.81,23.2,cab);bay(FR,5.5,7.9,5.95,topF,'up',cab);box(7.9,8,0,topF,20.69,23.2,cab);box(5.45,5.5,0,topF,20.69,23.2,cab);
+ box(8,9.7,0,topF,21.2,23.2,cab);{const PR={ax:'x',pl:21.2,dir:-1};door(PR,8,9.7,.33,4.2,cab);door(PR,8,9.7,4.2,topF,cab);pull(PR,9.55,3.6,'v',.5);pull(PR,9.55,4.8,'v',.5);box(8,9.7,0,.33,21.4,23.2,cab)}
  /* island: kept exactly as drawn, 3'6" x 6'10", double sink */
  box(4.72,8.08,.33,top0,11.06,17.74,isl);box(4.85,7.95,0,.33,11.2,17.6,isl);
  const IW={ax:'z',pl:4.72,dir:-1},IE={ax:'z',pl:8.08,dir:1};
  bay(IW,11.06,13,.33,top0,'dr',isl);bay(IW,13,15.8,.33,top0,'doors',isl);
  if(S.app==='panel'){door(IW,15.8,17.74,.33,top0,isl);pull(IW,16.77,2.6,'h',.8)}else{rb(IW,15.8+G,17.74-G,.36,top0-.01,0,T,M.app);pull(IW,16.77,2.6,'h',1.2,M.ss)}
- [[11.06,13],[13,15.8],[15.8,17.74]].forEach(([a,b])=>bay(IE,a,b,.33,top0,'doors',isl));
+ if(S.isl==='fluted'){box(8.08,8.1,0,top0,11.06,17.74,isl);for(let z=11.12;z<17.7;z+=.14)box(8.1,8.16,0,top0,z,z+.09,isl);for(let x=4.72;x<8.1;x+=.14){box(x,x+.09,0,top0,11.0,11.06,isl);box(x,x+.09,0,top0,17.74,17.8,isl)}}
+ else [[11.06,13],[13,15.8],[15.8,17.74]].forEach(([a,b])=>bay(IE,a,b,.33,top0,'doors',isl));
  const sx0=4.95,sx1=6.45,sz0=13.05,sz1=15.75;
  box(4.6,sx0,top0,3,11,17.8,ctr);box(sx1,8.2,top0,3,11,17.8,ctr);box(sx0,sx1,top0,3,11,sz0,ctr);box(sx0,sx1,top0,3,sz1,17.8,ctr);
  box(sx0,sx1,2.2,2.24,sz0,sz1,M.ss);box(sx0,sx0+.03,2.2,2.96,sz0,sz1,M.ss);box(sx1-.03,sx1,2.2,2.96,sz0,sz1,M.ss);box(sx0,sx1,2.2,2.96,sz0,sz0+.03,M.ss);box(sx0,sx1,2.2,2.96,sz1-.03,sz1,M.ss);box(sx0,sx1,2.2,2.85,14.38,14.42,M.ss);
- for(const z of[13.72,15.08]){cyl(6.62,3.55,z,.045,1.1,M.hw);cyl(6.335,4.1,z,.04,.6,M.hw,'x');cyl(6.05,3.98,z,.035,.24,M.hw);cyl(6.62,3.35,z+.12,.018,.22,M.hw,'z')}
+ {const z=14.4;cyl(6.62,3.6,z,.05,1.2,M.hw);cyl(6.335,4.2,z,.045,.6,M.hw,'x');cyl(6.05,4.0,z,.04,.4,M.hw);cyl(6.62,3.4,z+.14,.02,.26,M.hw,'z')}
  /* pendants */
  const PX=6.4,pl=[];
- if(S.pend==='globe'){for(const z of[12.3,14.4,16.5]){cyl(PX,(6.4+H)/2,z,.012,H-6.4,M.cord);const s=new THREE.Mesh(new THREE.SphereGeometry(.34,28,18),M.bulb);s.position.set(PX,6.1,z);grp.add(s);pl.push([PX,6.05,z,.55])}}
+ if(S.pend==='cyl'){const blk=std({color:C('#1b1b1b'),roughness:.45,metalness:.3});for(const z of[12.3,14.4,16.5]){cyl(PX,(6.9+H)/2,z,.01,H-6.9,M.cord);cyl(PX,6.4,z,.09,1,blk);cyl(PX,5.89,z,.06,.02,M.bulb);pl.push([PX,5.8,z,.5])}}
+ else if(S.pend==='globe'){for(const z of[12.3,14.4,16.5]){cyl(PX,(6.4+H)/2,z,.012,H-6.4,M.cord);const s=new THREE.Mesh(new THREE.SphereGeometry(.34,28,18),M.bulb);s.position.set(PX,6.1,z);grp.add(s);pl.push([PX,6.05,z,.55])}}
  else if(S.pend==='dome'){for(const z of[13,15.8]){cyl(PX,(6.75+H)/2,z,.012,H-6.75,M.cord);const d=new THREE.Mesh(new THREE.SphereGeometry(.55,28,12,0,Math.PI*2,0,Math.PI/2),M.hw);d.material.side=THREE.DoubleSide;d.position.set(PX,6.2,z);d.castShadow=true;grp.add(d);const g=new THREE.CircleGeometry(.36,24);g.rotateX(Math.PI/2);g.translate(PX,6.22,z);grp.add(new THREE.Mesh(g,M.bulb));pl.push([PX,6,z,.8])}}
  else{for(const z of[12.2,16.6])cyl(PX,(6.35+H)/2,z,.01,H-6.35,M.cord);box(PX-.1,PX+.1,6.2,6.35,11.9,16.9,M.hw);box(PX-.07,PX+.07,6.18,6.2,12,16.8,M.bulb);pl.push([PX,6,13.2,.65],[PX,6,15.6,.65])}
  if(eve){for(const[x,y,z,i]of pl){const l=new THREE.PointLight(0xffd6a5,i,18,2);l.position.set(x,y,z);grp.add(l)}const lv=new THREE.PointLight(0xffe0bb,.35,26,2);lv.position.set(17,8.4,14);grp.add(lv)}
+ /* the three existing counter stools */
+ {const fr=M.wood,cu=std({color:C('#efebe3'),roughness:.9});for(const z of[12.4,14.4,16.4]){const x=9.1;for(const dz of[-.62,.62]){box(x+.4,x+.55,0,3.1,z+dz-.08,z+dz+.08,fr);box(x-.55,x-.4,0,2.1,z+dz-.08,z+dz+.08,fr)}box(x-.55,x+.55,.6,.72,z-.62,z+.62,fr);const sg=new THREE.CylinderGeometry(.62,.62,.3,24);sg.translate(x,2.15,z);const se=new THREE.Mesh(sg,cu);se.castShadow=true;grp.add(se);cyl(x+.5,3.05,z,.22,1.5,cu,'z')}}
  /* living room context */
  box(13.5,20.5,0,.03,11,17.5,M.rug);box(14.5,21,0,1.4,18.3,20.9,M.fab);box(14.5,21,1.4,2.7,20.3,20.9,M.fab);box(14.5,15.1,1.4,2.1,18.3,20.3,M.fab);box(20.4,21,1.4,2.1,18.3,20.3,M.fab);
  box(16.2,19.3,1.2,1.35,14.9,16.6,M.wood);box(16.5,19,0,1.2,15.2,16.3,M.wood);
